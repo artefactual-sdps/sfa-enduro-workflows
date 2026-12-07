@@ -38,7 +38,7 @@ require (
 	github.com/stretchr/testify v1.11.1
 	github.com/tonglil/buflogr v1.1.1
 	go.artefactual.dev/ssclient v0.11.0
-	go.artefactual.dev/tools v0.27.0
+	go.artefactual.dev/tools v0.27.2-0.20261210170100-0d562769673c
 	go.opentelemetry.io/otel v1.45.0
 	go.opentelemetry.io/otel/metric v1.45.0
 	go.opentelemetry.io/otel/trace v1.45.0
@@ -48,6 +48,7 @@ require (
 	goa.design/goa/v3 v3.29.2
 	goa.design/plugins/v3 v3.29.2
 	gocloud.dev v0.45.0
+	golang.org/x/oauth2 v0.36.0
 	gotest.tools/v3 v3.5.2
 )
 
@@ -188,7 +189,6 @@ require (
 	golang.org/x/image v0.43.0 // indirect
 	golang.org/x/mod v0.41.0 // indirect
 	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/oauth2 v0.36.0 // indirect
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/term v0.46.0 // indirect

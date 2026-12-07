@@ -4,8 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"time"
-
-	"go.artefactual.dev/tools/clientauth"
 )
 
 const (
@@ -24,13 +22,7 @@ type Config struct {
 	// ACTApro deployments that expect a fixed bearer token.
 	Token string
 	// OIDC config for gotools/clientauth token provider.
-	OIDC OIDCConfig
-}
-
-type OIDCConfig struct {
-	Enabled bool
-	//nolint:staticcheck // ACTApro requires the legacy password grant.
-	clientauth.OIDCPasswordGrantAccessTokenProviderConfig `mapstructure:",squash"`
+	OIDC ConfigOIDC
 }
 
 func (c Config) Validate() error {

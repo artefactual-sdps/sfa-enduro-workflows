@@ -1,11 +1,13 @@
-package actapro
+// #nosec:101 -- test credentials only
+package actapro_test
 
 import (
 	"testing"
 	"time"
 
-	"go.artefactual.dev/tools/clientauth"
 	"gotest.tools/v3/assert"
+
+	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/actapro"
 )
 
 func TestConfigValidate(t *testing.T) {
@@ -13,80 +15,83 @@ func TestConfigValidate(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		config  Config
+		config  actapro.Config
 		wantErr string
 	}{
 		{
 			name: "valid config",
-			config: Config{
+			config: actapro.Config{
 				URL:          "http://actapro.example.test",
-				Timeout:      DefaultTimeout,
-				PollInterval: DefaultPollInterval,
+				Timeout:      actapro.DefaultTimeout,
+				PollInterval: actapro.DefaultPollInterval,
 				Token:        "mock-token",
 			},
 		},
 		{
-			name: "valid OIDC config",
-			config: Config{
-				URL:          "http://actapro.example.test",
-				Timeout:      DefaultTimeout,
-				PollInterval: DefaultPollInterval,
-				OIDC: OIDCConfig{
-					Enabled: true,
-					//nolint:staticcheck,gosec // ACTApro uses the legacy password grant; credentials are test fixtures.
-					OIDCPasswordGrantAccessTokenProviderConfig: clientauth.OIDCPasswordGrantAccessTokenProviderConfig{
-						TokenURL: "https://oidc.example.test/token",
-						ClientID: "actapro",
-						Username: "test-user",
-						Password: "test-password",
-					},
-				},
-			},
-		},
-		{
-			name: "invalid OIDC config",
-			config: Config{
-				URL:          "http://actapro.example.test",
-				Timeout:      DefaultTimeout,
-				PollInterval: DefaultPollInterval,
-				OIDC:         OIDCConfig{Enabled: true},
-			},
-			wantErr: "ACTApro.OIDC:\nmissing OIDC providerURL or tokenURL",
-		},
-		{
 			name: "missing URL",
-			config: Config{
-				Timeout:      DefaultTimeout,
-				PollInterval: DefaultPollInterval,
+			config: actapro.Config{
+				Timeout:      actapro.DefaultTimeout,
+				PollInterval: actapro.DefaultPollInterval,
 			},
 			wantErr: "ACTApro.URL: missing required value",
 		},
 		{
 			name: "negative timeout",
-			config: Config{
+			config: actapro.Config{
 				URL:          "http://actapro.example.test",
 				Timeout:      -1 * time.Second,
-				PollInterval: DefaultPollInterval,
+				PollInterval: actapro.DefaultPollInterval,
 			},
 			wantErr: "ACTApro.Timeout: value -1s is less than 0",
 		},
 		{
 			name: "zero poll interval",
-			config: Config{
+			config: actapro.Config{
 				URL:          "http://actapro.example.test",
-				Timeout:      DefaultTimeout,
+				Timeout:      actapro.DefaultTimeout,
 				PollInterval: 0,
 			},
 			wantErr: "ACTApro.PollInterval: value 0s is less than or equal to 0",
 		},
 		{
 			name: "negative poll interval",
-			config: Config{
+			config: actapro.Config{
 				URL:          "http://actapro.example.test",
-				Timeout:      DefaultTimeout,
+				Timeout:      actapro.DefaultTimeout,
 				PollInterval: -1 * time.Second,
 			},
 			wantErr: "ACTApro.PollInterval: value -1s is less than or equal to 0",
+		},
+		{
+			name: "invalid OIDC config",
+			config: actapro.Config{
+				URL:          "http://actapro.example.test",
+				Timeout:      actapro.DefaultTimeout,
+				PollInterval: actapro.DefaultPollInterval,
+				OIDC: actapro.ConfigOIDC{
+					Enabled: true,
+				},
+			},
+			wantErr: `ACTApro.OIDC:
+missing OIDC providerURL or tokenURL
+missing OIDC client ID
+missing OIDC resource owner credentials`,
+		},
+		{
+			name: "valid OIDC config",
+			config: actapro.Config{
+				URL:          "http://actapro.example.test",
+				Timeout:      actapro.DefaultTimeout,
+				PollInterval: actapro.DefaultPollInterval,
+				OIDC: actapro.ConfigOIDC{
+					Enabled:   true,
+					TokenURL:  "https://oidc.example.test/token",
+					ClientID:  "actapro",
+					Username:  "test-user",
+					Password:  "test-password",
+					GrantType: "password",
+				},
+			},
 		},
 	}
 
