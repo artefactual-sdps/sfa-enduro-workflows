@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"go.artefactual.dev/tools/bucket"
-	"go.artefactual.dev/tools/clientauth"
 	"go.artefactual.dev/tools/log"
 	"gotest.tools/v3/assert"
 	"gotest.tools/v3/fs"
@@ -136,23 +135,20 @@ retryBackoffCoefficient = 3.0
 			Timeout:      12 * time.Second,
 			PollInterval: 3 * time.Second,
 			Token:        "test-token",
-			OIDC: actapro.OIDCConfig{
-				Enabled: true,
-				//nolint:staticcheck,gosec // ACTApro uses the legacy password grant; credentials are test fixtures.
-				OIDCPasswordGrantAccessTokenProviderConfig: clientauth.OIDCPasswordGrantAccessTokenProviderConfig{
-					ProviderURL:             "https://oidc.example.test",
-					TokenURL:                "https://oidc.example.test/token",
-					ClientID:                "actapro",
-					ClientSecret:            "test-secret",
-					Username:                "test-user",
-					Password:                "test-password",
-					Scopes:                  []string{"read", "write"},
-					TokenExpiryLeeway:       45 * time.Second,
-					RetryMaxAttempts:        5,
-					RetryInitialInterval:    time.Second,
-					RetryMaxInterval:        4 * time.Second,
-					RetryBackoffCoefficient: 3.0,
-				},
+			OIDC: actapro.ConfigOIDC{
+				Enabled:                 true,
+				ProviderURL:             "https://oidc.example.test",
+				TokenURL:                "https://oidc.example.test/token",
+				ClientID:                "actapro",
+				ClientSecret:            "test-secret",
+				Username:                "test-user",
+				Password:                "test-password", // #nosec:101 -- not a secret
+				Scopes:                  []string{"read", "write"},
+				TokenExpiryLeeway:       45 * time.Second,
+				RetryMaxAttempts:        5,
+				RetryInitialInterval:    time.Second,
+				RetryMaxInterval:        4 * time.Second,
+				RetryBackoffCoefficient: 3.0,
 			},
 		},
 		AMSS: amss.Config{
@@ -322,23 +318,21 @@ func TestReadLoadsConfigurationFromEnvironment(t *testing.T) {
 			Timeout:      20 * time.Second,
 			PollInterval: 5 * time.Second,
 			Token:        "env-token",
-			OIDC: actapro.OIDCConfig{
-				Enabled: true,
-				//nolint:staticcheck,gosec // ACTApro uses the legacy password grant; credentials are test fixtures.
-				OIDCPasswordGrantAccessTokenProviderConfig: clientauth.OIDCPasswordGrantAccessTokenProviderConfig{
-					ProviderURL:             "https://oidc-env.example.test",
-					TokenURL:                "https://oidc-env.example.test/token",
-					ClientID:                "env-actapro",
-					ClientSecret:            "env-secret",
-					Username:                "env-user",
-					Password:                "env-password",
-					Scopes:                  []string{"read", "export"},
-					TokenExpiryLeeway:       time.Minute,
-					RetryMaxAttempts:        4,
-					RetryInitialInterval:    2 * time.Second,
-					RetryMaxInterval:        8 * time.Second,
-					RetryBackoffCoefficient: 4.0,
-				},
+			OIDC: actapro.ConfigOIDC{
+				Enabled:      true,
+				ProviderURL:  "https://oidc-env.example.test",
+				TokenURL:     "https://oidc-env.example.test/token",
+				ClientID:     "env-actapro",
+				ClientSecret: "env-secret",
+				Username:     "env-user",
+				Password:     "env-password", // #nosec:101 -- not a secret
+
+				Scopes:                  []string{"read", "export"},
+				TokenExpiryLeeway:       time.Minute,
+				RetryMaxAttempts:        4,
+				RetryInitialInterval:    2 * time.Second,
+				RetryMaxInterval:        8 * time.Second,
+				RetryBackoffCoefficient: 4.0,
 			},
 		},
 		AMSS: amss.Config{

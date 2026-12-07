@@ -160,10 +160,7 @@ func main() {
 	{
 		var tokenProvider clientauth.AccessTokenProvider
 		if cfg.ACTApro.OIDC.Enabled {
-			//nolint:staticcheck // ACTApro requires the legacy password grant.
-			tokenProvider, err = clientauth.NewOIDCPasswordGrantAccessTokenProvider(
-				ctx, cfg.ACTApro.OIDC.OIDCPasswordGrantAccessTokenProviderConfig,
-			)
+			tokenProvider, err = cfg.ACTApro.OIDC.TokenProvider(ctx)
 			if err != nil {
 				logger.Error(err, "Unable to create OIDC token provider for ACTApro client.")
 				os.Exit(1)

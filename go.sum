@@ -535,8 +535,8 @@ github.com/zclconf/go-cty-yaml v1.1.0 h1:nP+jp0qPHv2IhUVqmQSzjvqAWcObN0KBkUl2rWB
 github.com/zclconf/go-cty-yaml v1.1.0/go.mod h1:9YLUH4g7lOhVWqUbctnVlZ5KLpg7JAprQNgxSZ1Gyxs=
 go.artefactual.dev/ssclient v0.11.0 h1:mRjB8J0IQ+gjg6ICtZxJm+whG56tvIyxT+x4bO6CQGc=
 go.artefactual.dev/ssclient v0.11.0/go.mod h1:0tO5nOwQ8naw+GcPBi2A7lXzPt4HUn7MPXqQwi7H3jY=
-go.artefactual.dev/tools v0.27.0 h1:B9lh/55dJlGwcWpIQZGluzXfsZxNGY0yEBITRa7ohPI=
-go.artefactual.dev/tools v0.27.0/go.mod h1:cy2M9DKXOOSSET7kLaglwGw70CJPxXR/qcvyTjavibc=
+go.artefactual.dev/tools v0.27.2-0.20261210170100-0d562769673c h1:EuV4Fhf5KKR/g1aAiXTfKyk39AkSoNvOiVqnyFBS51Y=
+go.artefactual.dev/tools v0.27.2-0.20261210170100-0d562769673c/go.mod h1:dbdiB/IpytKsPDcpzVKCX+BgNhoGG8g7zm+bhDaevI4=
 go.opencensus.io v0.21.0/go.mod h1:mSImk1erAIZhrmZN+AvHh14ztQfjbGwt4TtuofqLduU=
 go.opencensus.io v0.22.0/go.mod h1:+kGneAE2xo2IficOXnaByMWTGM9T73dGwxeWcUqIpI8=
 go.opencensus.io v0.22.2/go.mod h1:yxeiOL68Rb0Xd1ddK5vPZ/oVn4vY4Ynel7k9FzqtOIw=

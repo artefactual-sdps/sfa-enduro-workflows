@@ -8,6 +8,8 @@ requests.
 
 ## [Unreleased]
 
+- Support ACTAPro OIDC "ad" grant type ([#292])
+
 ## [0.26.0] - 2026-11-19
 
 - Prefer UpdatedAreldaMetadata.xml for APIS tasks ([#287])
@@ -277,6 +279,7 @@ Initial release.
 [0.3.0]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/artefactual-sdps/sfa-enduro-workflows/releases/tag/v0.1.0
+[#292]: https://github.com/artefactual-sdps/sfa-enduro-workflows/pull/292
 [#287]: https://github.com/artefactual-sdps/sfa-enduro-workflows/pull/287
 [#255]: https://github.com/artefactual-sdps/sfa-enduro-workflows/issues/255
 [#246]: https://github.com/artefactual-sdps/sfa-enduro-workflows/pull/246
