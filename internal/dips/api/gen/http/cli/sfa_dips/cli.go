@@ -35,6 +35,25 @@ func UsageExamples() string {
 		""
 }
 
+// cliStringFlag keeps an omitted command-line flag distinct from an explicitly empty flag.
+type cliStringFlag struct {
+	value *string
+}
+
+// String returns the flag text shown by the standard flag package.
+func (f *cliStringFlag) String() string {
+	if f.value == nil {
+		return ""
+	}
+	return *f.value
+}
+
+// Set records that the user supplied the flag, even when value is empty.
+func (f *cliStringFlag) Set(value string) error {
+	f.value = &value
+	return nil
+}
+
 // ParseEndpoint returns the endpoint and payload as specified on the command
 // line.
 func ParseEndpoint(
@@ -50,13 +69,18 @@ func ParseEndpoint(
 		dIPsLivezFlags = flag.NewFlagSet("livez", flag.ExitOnError)
 
 		dIPsCreateFlags     = flag.NewFlagSet("create", flag.ExitOnError)
-		dIPsCreateBodyFlag  = dIPsCreateFlags.String("body", "REQUIRED", "")
-		dIPsCreateTokenFlag = dIPsCreateFlags.String("token", "", "")
+		dIPsCreateBodyFlag  = new(cliStringFlag)
+		dIPsCreateTokenFlag = new(cliStringFlag)
 
 		dIPsShowFlags     = flag.NewFlagSet("show", flag.ExitOnError)
-		dIPsShowIDFlag    = dIPsShowFlags.String("id", "REQUIRED", "The id field contains the DIP identifier.")
-		dIPsShowTokenFlag = dIPsShowFlags.String("token", "", "")
+		dIPsShowIDFlag    = new(cliStringFlag)
+		dIPsShowTokenFlag = new(cliStringFlag)
 	)
+	dIPsCreateFlags.Var(dIPsCreateBodyFlag, "body", "")
+	dIPsCreateFlags.Var(dIPsCreateTokenFlag, "token", "")
+	dIPsShowFlags.Var(dIPsShowIDFlag, "id", "The id field contains the DIP identifier.")
+	dIPsShowFlags.Var(dIPsShowTokenFlag, "token", "")
+
 	dIPsFlags.Usage = dIPsUsage
 	dIPsLivezFlags.Usage = dIPsLivezUsage
 	dIPsCreateFlags.Usage = dIPsCreateUsage
@@ -134,10 +158,10 @@ func ParseEndpoint(
 				endpoint = c.Livez()
 			case "create":
 				endpoint = c.Create()
-				data, err = dipsc.BuildCreatePayload(*dIPsCreateBodyFlag, *dIPsCreateTokenFlag)
+				data, err = dipsc.BuildCreatePayload(dIPsCreateBodyFlag.value, dIPsCreateTokenFlag.value)
 			case "show":
 				endpoint = c.Show()
-				data, err = dipsc.BuildShowPayload(*dIPsShowIDFlag, *dIPsShowTokenFlag)
+				data, err = dipsc.BuildShowPayload(dIPsShowIDFlag.value, dIPsShowTokenFlag.value)
 			}
 		}
 	}

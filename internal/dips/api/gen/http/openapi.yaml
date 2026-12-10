@@ -19,23 +19,11 @@ paths:
             description: The create method requests DIP creation for the given document key. It may return the ID of a new DIP or a previously cached DIP.
             operationId: DIPs#create
             parameters:
-                - name: object
+                - name: CreateRequestBody
                   in: body
                   required: true
                   schema:
-                    type: object
-                    properties:
-                        docKey:
-                            type: string
-                            description: The docKey field contains the document key used to create the DIP.
-                            example: CH-000001
-                            minLength: 1
-                            maxLength: 1024
-                        ignoreCache:
-                            type: boolean
-                            description: When ignoreCache is true it forces the creation of a new DIP for the given docKey, unless a previous DIP request is still queued or in progress.
-                            default: false
-                            example: true
+                    $ref: '#/definitions/DIPsCreateRequestBody'
             responses:
                 "202":
                     description: Accepted response.
@@ -44,17 +32,41 @@ paths:
                         required:
                             - id
                 "400":
-                    description: Bad Request response.
+                    description: 'bad_request: Bad Request response.'
                     schema:
                         $ref: '#/definitions/DIPsCreateBadRequestResponseBody'
+                    examples:
+                        application/json:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: bad_request
+                            temporary: false
+                            timeout: false
                 "401":
-                    description: Unauthorized response.
+                    description: 'unauthorized: Unauthorized response.'
                     schema:
                         $ref: '#/definitions/DIPsCreateUnauthorizedResponseBody'
+                    examples:
+                        application/json:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: unauthorized
+                            temporary: false
+                            timeout: false
                 "500":
-                    description: Internal Server Error response.
+                    description: 'internal_error: Internal Server Error response.'
                     schema:
                         $ref: '#/definitions/DIPsCreateInternalErrorResponseBody'
+                    examples:
+                        application/json:
+                            fault: true
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: internal_error
+                            temporary: false
+                            timeout: false
             schemes:
                 - http
             security:
@@ -84,21 +96,53 @@ paths:
                             - status
                             - created_at
                 "400":
-                    description: Bad Request response.
+                    description: 'bad_request: Bad Request response.'
                     schema:
                         $ref: '#/definitions/DIPsShowBadRequestResponseBody'
+                    examples:
+                        application/json:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: bad_request
+                            temporary: false
+                            timeout: false
                 "401":
-                    description: Unauthorized response.
+                    description: 'unauthorized: Unauthorized response.'
                     schema:
                         $ref: '#/definitions/DIPsShowUnauthorizedResponseBody'
+                    examples:
+                        application/json:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: unauthorized
+                            temporary: false
+                            timeout: false
                 "404":
-                    description: Not Found response.
+                    description: 'not_found: Not Found response.'
                     schema:
                         $ref: '#/definitions/DIPsShowNotFoundResponseBody'
+                    examples:
+                        application/json:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: not_found
+                            temporary: false
+                            timeout: false
                 "500":
-                    description: Internal Server Error response.
+                    description: 'internal_error: Internal Server Error response.'
                     schema:
                         $ref: '#/definitions/DIPsShowInternalErrorResponseBody'
+                    examples:
+                        application/json:
+                            fault: true
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: internal_error
+                            temporary: false
+                            timeout: false
             schemes:
                 - http
             security:
@@ -114,9 +158,17 @@ paths:
                 "200":
                     description: OK response.
                 "500":
-                    description: Internal Server Error response.
+                    description: 'internal_error: Internal Server Error response.'
                     schema:
                         $ref: '#/definitions/DIPsLivezInternalErrorResponseBody'
+                    examples:
+                        application/json:
+                            fault: true
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: internal_error
+                            temporary: false
+                            timeout: false
             schemes:
                 - http
             security: []
@@ -207,6 +259,24 @@ definitions:
             - temporary
             - timeout
             - fault
+    DIPsCreateRequestBody:
+        title: DIPsCreateRequestBody
+        type: object
+        properties:
+            docKey:
+                type: string
+                description: The docKey field contains the document key used to create the DIP.
+                example: CH-000001
+                minLength: 1
+                maxLength: 1024
+            ignoreCache:
+                type: boolean
+                description: When ignoreCache is true it forces the creation of a new DIP for the given docKey, unless a previous DIP request is still queued or in progress.
+                default: false
+                example: true
+        example:
+            docKey: CH-000001
+            ignoreCache: true
     DIPsCreateResponseBody:
         title: DIPsCreateResponseBody
         type: object

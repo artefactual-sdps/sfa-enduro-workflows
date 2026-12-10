@@ -15,7 +15,6 @@ import (
 	"io"
 	"net/http"
 	"strings"
-	"unicode/utf8"
 
 	dips "github.com/artefactual-sdps/sfa-enduro-workflows/internal/dips/api/gen/di_ps"
 	goahttp "goa.design/goa/v3/http"
@@ -79,14 +78,8 @@ func DecodeCreateRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.
 	return func(r *http.Request) (*dips.CreatePayload, error) {
 		var payload *dips.CreatePayload
 		var (
-			body struct {
-				// The docKey field contains the document key used to create the DIP.
-				DocKey *string `form:"docKey" json:"docKey" xml:"docKey"`
-				// When ignoreCache is true it forces the creation of a new DIP for the given
-				// docKey, unless a previous DIP request is still queued or in progress.
-				IgnoreCache *bool `form:"ignoreCache" json:"ignoreCache" xml:"ignoreCache"`
-			}
-			err error
+			body CreateRequestBody
+			err  error
 		)
 		err = decoder(r).Decode(&body)
 		if err != nil {
@@ -99,16 +92,7 @@ func DecodeCreateRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.
 			}
 			return payload, goa.DecodePayloadError(err.Error())
 		}
-		if body.DocKey != nil {
-			if utf8.RuneCountInString(*body.DocKey) < 1 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.docKey", *body.DocKey, utf8.RuneCountInString(*body.DocKey), 1, true))
-			}
-		}
-		if body.DocKey != nil {
-			if utf8.RuneCountInString(*body.DocKey) > 1024 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.docKey", *body.DocKey, utf8.RuneCountInString(*body.DocKey), 1024, false))
-			}
-		}
+		err = ValidateCreateRequestBody(&body)
 		if err != nil {
 			return payload, err
 		}
@@ -120,11 +104,12 @@ func DecodeCreateRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.
 		if tokenRaw != "" {
 			token = &tokenRaw
 		}
-		payload = NewCreatePayload(body, token)
+		payload = NewCreatePayload(&body, token)
 		if payload.Token != nil {
-			if strings.Contains(*payload.Token, " ") {
+			cred := *payload.Token
+			if index := strings.IndexByte(string(cred), ' '); index >= 0 {
 				// Remove authorization scheme prefix (e.g. "Bearer")
-				cred := strings.SplitN(*payload.Token, " ", 2)[1]
+				cred = cred[index+1:]
 				payload.Token = &cred
 			}
 		}
@@ -226,9 +211,10 @@ func DecodeShowRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.De
 		}
 		payload = NewShowPayload(id, token)
 		if payload.Token != nil {
-			if strings.Contains(*payload.Token, " ") {
+			cred := *payload.Token
+			if index := strings.IndexByte(string(cred), ' '); index >= 0 {
 				// Remove authorization scheme prefix (e.g. "Bearer")
-				cred := strings.SplitN(*payload.Token, " ", 2)[1]
+				cred = cred[index+1:]
 				payload.Token = &cred
 			}
 		}

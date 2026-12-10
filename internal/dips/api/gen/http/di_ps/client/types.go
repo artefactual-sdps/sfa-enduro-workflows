@@ -16,6 +16,16 @@ import (
 	goa "goa.design/goa/v3/pkg"
 )
 
+// CreateRequestBody is the type of the "DIPs" service "create" endpoint HTTP
+// request body.
+type CreateRequestBody struct {
+	// The docKey field contains the document key used to create the DIP.
+	DocKey *string `form:"docKey,omitempty" json:"docKey,omitempty" xml:"docKey,omitempty"`
+	// When ignoreCache is true it forces the creation of a new DIP for the given
+	// docKey, unless a previous DIP request is still queued or in progress.
+	IgnoreCache bool `form:"ignoreCache" json:"ignoreCache" xml:"ignoreCache"`
+}
+
 // CreateResponseBody is the type of the "DIPs" service "create" endpoint HTTP
 // response body.
 type CreateResponseBody struct {
@@ -191,6 +201,23 @@ type ShowInternalErrorResponseBody struct {
 	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
 	// Is the error a server-side fault?
 	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// NewCreateRequestBody builds the HTTP request body from the payload of the
+// "create" endpoint of the "DIPs" service.
+func NewCreateRequestBody(p *dips.CreatePayload) *CreateRequestBody {
+	body := &CreateRequestBody{
+		IgnoreCache: p.IgnoreCache,
+	}
+	docKey := string(p.DocKey)
+	body.DocKey = &docKey
+	{
+		var zero bool
+		if body.IgnoreCache == zero {
+			body.IgnoreCache = false
+		}
+	}
+	return body
 }
 
 // NewLivezInternalError builds a DIPs service livez endpoint internal_error
@@ -381,8 +408,6 @@ func ValidateShowResponseBody(body *ShowResponseBody) (err error) {
 		if utf8.RuneCountInString(*body.DocKey) < 1 {
 			err = goa.MergeErrors(err, goa.InvalidLengthError("body.docKey", *body.DocKey, utf8.RuneCountInString(*body.DocKey), 1, true))
 		}
-	}
-	if body.DocKey != nil {
 		if utf8.RuneCountInString(*body.DocKey) > 1024 {
 			err = goa.MergeErrors(err, goa.InvalidLengthError("body.docKey", *body.DocKey, utf8.RuneCountInString(*body.DocKey), 1024, false))
 		}
@@ -413,7 +438,7 @@ func ValidateShowResponseBody(body *ShowResponseBody) (err error) {
 }
 
 // ValidateLivezInternalErrorResponseBody runs the validations defined on
-// livez_internal_error_response_body
+// LivezInternalErrorResponseBody
 func ValidateLivezInternalErrorResponseBody(body *LivezInternalErrorResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
@@ -437,7 +462,7 @@ func ValidateLivezInternalErrorResponseBody(body *LivezInternalErrorResponseBody
 }
 
 // ValidateCreateBadRequestResponseBody runs the validations defined on
-// create_bad_request_response_body
+// CreateBadRequestResponseBody
 func ValidateCreateBadRequestResponseBody(body *CreateBadRequestResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
@@ -461,7 +486,7 @@ func ValidateCreateBadRequestResponseBody(body *CreateBadRequestResponseBody) (e
 }
 
 // ValidateCreateUnauthorizedResponseBody runs the validations defined on
-// create_unauthorized_response_body
+// CreateUnauthorizedResponseBody
 func ValidateCreateUnauthorizedResponseBody(body *CreateUnauthorizedResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
@@ -485,7 +510,7 @@ func ValidateCreateUnauthorizedResponseBody(body *CreateUnauthorizedResponseBody
 }
 
 // ValidateCreateInternalErrorResponseBody runs the validations defined on
-// create_internal_error_response_body
+// CreateInternalErrorResponseBody
 func ValidateCreateInternalErrorResponseBody(body *CreateInternalErrorResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
@@ -509,7 +534,7 @@ func ValidateCreateInternalErrorResponseBody(body *CreateInternalErrorResponseBo
 }
 
 // ValidateShowBadRequestResponseBody runs the validations defined on
-// show_bad_request_response_body
+// ShowBadRequestResponseBody
 func ValidateShowBadRequestResponseBody(body *ShowBadRequestResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
@@ -533,7 +558,7 @@ func ValidateShowBadRequestResponseBody(body *ShowBadRequestResponseBody) (err e
 }
 
 // ValidateShowNotFoundResponseBody runs the validations defined on
-// show_not_found_response_body
+// ShowNotFoundResponseBody
 func ValidateShowNotFoundResponseBody(body *ShowNotFoundResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
@@ -557,7 +582,7 @@ func ValidateShowNotFoundResponseBody(body *ShowNotFoundResponseBody) (err error
 }
 
 // ValidateShowUnauthorizedResponseBody runs the validations defined on
-// show_unauthorized_response_body
+// ShowUnauthorizedResponseBody
 func ValidateShowUnauthorizedResponseBody(body *ShowUnauthorizedResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
@@ -581,7 +606,7 @@ func ValidateShowUnauthorizedResponseBody(body *ShowUnauthorizedResponseBody) (e
 }
 
 // ValidateShowInternalErrorResponseBody runs the validations defined on
-// show_internal_error_response_body
+// ShowInternalErrorResponseBody
 func ValidateShowInternalErrorResponseBody(body *ShowInternalErrorResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))

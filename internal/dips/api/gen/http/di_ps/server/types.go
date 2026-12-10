@@ -10,9 +10,21 @@
 package server
 
 import (
+	"unicode/utf8"
+
 	dips "github.com/artefactual-sdps/sfa-enduro-workflows/internal/dips/api/gen/di_ps"
 	goa "goa.design/goa/v3/pkg"
 )
+
+// CreateRequestBody is the type of the "DIPs" service "create" endpoint HTTP
+// request body.
+type CreateRequestBody struct {
+	// The docKey field contains the document key used to create the DIP.
+	DocKey *string `form:"docKey,omitempty" json:"docKey,omitempty" xml:"docKey,omitempty"`
+	// When ignoreCache is true it forces the creation of a new DIP for the given
+	// docKey, unless a previous DIP request is still queued or in progress.
+	IgnoreCache *bool `form:"ignoreCache,omitempty" json:"ignoreCache,omitempty" xml:"ignoreCache,omitempty"`
+}
 
 // CreateResponseBody is the type of the "DIPs" service "create" endpoint HTTP
 // response body.
@@ -342,13 +354,7 @@ func NewShowInternalErrorResponseBody(res *goa.ServiceError) *ShowInternalErrorR
 }
 
 // NewCreatePayload builds a DIPs service create endpoint payload.
-func NewCreatePayload(body struct {
-	// The docKey field contains the document key used to create the DIP.
-	DocKey *string `form:"docKey" json:"docKey" xml:"docKey"`
-	// When ignoreCache is true it forces the creation of a new DIP for the given
-	// docKey, unless a previous DIP request is still queued or in progress.
-	IgnoreCache *bool `form:"ignoreCache" json:"ignoreCache" xml:"ignoreCache"`
-}, token *string) *dips.CreatePayload {
+func NewCreatePayload(body *CreateRequestBody, token *string) *dips.CreatePayload {
 	v := &dips.CreatePayload{}
 	if body.DocKey != nil {
 		v.DocKey = dips.DocKey(*body.DocKey)
@@ -371,4 +377,17 @@ func NewShowPayload(id string, token *string) *dips.ShowPayload {
 	v.Token = token
 
 	return v
+}
+
+// ValidateCreateRequestBody runs the validations defined on CreateRequestBody
+func ValidateCreateRequestBody(body *CreateRequestBody) (err error) {
+	if body.DocKey != nil {
+		if utf8.RuneCountInString(*body.DocKey) < 1 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.docKey", *body.DocKey, utf8.RuneCountInString(*body.DocKey), 1, true))
+		}
+		if utf8.RuneCountInString(*body.DocKey) > 1024 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.docKey", *body.DocKey, utf8.RuneCountInString(*body.DocKey), 1024, false))
+		}
+	}
+	return
 }

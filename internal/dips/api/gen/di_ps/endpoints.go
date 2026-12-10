@@ -66,7 +66,7 @@ func NewCreateEndpoint(s Service, authBearerFn security.AuthBearerFunc) goa.Endp
 		}
 		var token string
 		if p.Token != nil {
-			token = *p.Token
+			token = string(*p.Token)
 		}
 		ctx, err = authBearerFn(ctx, token, &sc)
 		if err != nil {
@@ -89,7 +89,7 @@ func NewShowEndpoint(s Service, authBearerFn security.AuthBearerFunc) goa.Endpoi
 		}
 		var token string
 		if p.Token != nil {
-			token = *p.Token
+			token = string(*p.Token)
 		}
 		ctx, err = authBearerFn(ctx, token, &sc)
 		if err != nil {

@@ -20,18 +20,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            type: object
-                            properties:
-                                docKey:
-                                    $ref: '#/components/schemas/DocKey'
-                                ignoreCache:
-                                    type: boolean
-                                    description: When ignoreCache is true it forces the creation of a new DIP for the given docKey, unless a previous DIP request is still queued or in progress.
-                                    default: false
-                                    example: true
-                            example:
-                                docKey: CH-000001
-                                ignoreCache: true
+                            $ref: '#/components/schemas/CreateRequestBody'
                         example:
                             docKey: CH-000001
                             ignoreCache: true
@@ -50,18 +39,39 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: bad_request
+                                temporary: false
+                                timeout: false
                 "401":
                     description: 'unauthorized: Unauthorized response.'
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: unauthorized
+                                temporary: false
+                                timeout: false
                 "500":
                     description: 'internal_error: Internal Server Error response.'
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+                            example:
+                                fault: true
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: internal_error
+                                temporary: false
+                                timeout: false
             security:
                 - bearer_header_Authorization: []
     /dips/{id}:
@@ -105,24 +115,52 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: bad_request
+                                temporary: false
+                                timeout: false
                 "401":
                     description: 'unauthorized: Unauthorized response.'
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: unauthorized
+                                temporary: false
+                                timeout: false
                 "404":
                     description: 'not_found: Not Found response.'
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: not_found
+                                temporary: false
+                                timeout: false
                 "500":
                     description: 'internal_error: Internal Server Error response.'
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+                            example:
+                                fault: true
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: internal_error
+                                temporary: false
+                                timeout: false
             security:
                 - bearer_header_Authorization: []
     /livez:
@@ -141,9 +179,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+                            example:
+                                fault: true
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: internal_error
+                                temporary: false
+                                timeout: false
             security: []
 components:
     schemas:
+        CreateRequestBody:
+            type: object
+            properties:
+                docKey:
+                    $ref: '#/components/schemas/DocKey'
+                ignoreCache:
+                    type: boolean
+                    description: When ignoreCache is true it forces the creation of a new DIP for the given docKey, unless a previous DIP request is still queued or in progress.
+                    default: false
+                    example: true
+            description: Request body for create.
+            example:
+                docKey: CH-000001
+                ignoreCache: true
         CreateResponseBody:
             type: object
             properties:

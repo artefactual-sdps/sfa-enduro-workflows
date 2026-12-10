@@ -34,7 +34,7 @@ var _ = API("DIPs", func() {
 	Meta("openapi:versions", "2.0", "3.0", "3.2")
 	ServerInterceptor(OperationTimeout)
 	ServerInterceptor(ServerErrorHandler)
-	Randomizer(expr.NewDeterministicRandomizer())
+	Randomizer(expr.NewDeterministicRandomizerFactory())
 	Server("sfa-dips", func() {
 		Services("DIPs")
 		Host("localhost", func() {

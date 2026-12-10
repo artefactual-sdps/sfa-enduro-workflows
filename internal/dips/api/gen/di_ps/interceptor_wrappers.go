@@ -15,85 +15,67 @@ import (
 	goa "goa.design/goa/v3/pkg"
 )
 
-// wrapOperationTimeoutLivez applies the OperationTimeout server interceptor to
+// wrapLivezOperationTimeout applies the OperationTimeout server interceptor to
 // endpoints.
 func wrapLivezOperationTimeout(endpoint goa.Endpoint, i ServerInterceptors) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
-		info := &OperationTimeoutInfo{
-			service:    "DIPs",
-			method:     "Livez",
-			callType:   goa.InterceptorUnary,
-			rawPayload: req,
+		info := &operationTimeoutLivezServerUnaryInfo{
+			operationTimeoutLivezInfo: operationTimeoutLivezInfo{rawPayload: req},
 		}
 		return i.OperationTimeout(ctx, info, endpoint)
 	}
 }
 
-// wrapOperationTimeoutCreate applies the OperationTimeout server interceptor
+// wrapCreateOperationTimeout applies the OperationTimeout server interceptor
 // to endpoints.
 func wrapCreateOperationTimeout(endpoint goa.Endpoint, i ServerInterceptors) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
-		info := &OperationTimeoutInfo{
-			service:    "DIPs",
-			method:     "Create",
-			callType:   goa.InterceptorUnary,
-			rawPayload: req,
+		info := &operationTimeoutCreateServerUnaryInfo{
+			operationTimeoutCreateInfo: operationTimeoutCreateInfo{rawPayload: req},
 		}
 		return i.OperationTimeout(ctx, info, endpoint)
 	}
 }
 
-// wrapOperationTimeoutShow applies the OperationTimeout server interceptor to
+// wrapShowOperationTimeout applies the OperationTimeout server interceptor to
 // endpoints.
 func wrapShowOperationTimeout(endpoint goa.Endpoint, i ServerInterceptors) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
-		info := &OperationTimeoutInfo{
-			service:    "DIPs",
-			method:     "Show",
-			callType:   goa.InterceptorUnary,
-			rawPayload: req,
+		info := &operationTimeoutShowServerUnaryInfo{
+			operationTimeoutShowInfo: operationTimeoutShowInfo{rawPayload: req},
 		}
 		return i.OperationTimeout(ctx, info, endpoint)
 	}
 }
 
-// wrapServerErrorHandlerLivez applies the ServerErrorHandler server
+// wrapLivezServerErrorHandler applies the ServerErrorHandler server
 // interceptor to endpoints.
 func wrapLivezServerErrorHandler(endpoint goa.Endpoint, i ServerInterceptors) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
-		info := &ServerErrorHandlerInfo{
-			service:    "DIPs",
-			method:     "Livez",
-			callType:   goa.InterceptorUnary,
-			rawPayload: req,
+		info := &serverErrorHandlerLivezServerUnaryInfo{
+			serverErrorHandlerLivezInfo: serverErrorHandlerLivezInfo{rawPayload: req},
 		}
 		return i.ServerErrorHandler(ctx, info, endpoint)
 	}
 }
 
-// wrapServerErrorHandlerCreate applies the ServerErrorHandler server
+// wrapCreateServerErrorHandler applies the ServerErrorHandler server
 // interceptor to endpoints.
 func wrapCreateServerErrorHandler(endpoint goa.Endpoint, i ServerInterceptors) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
-		info := &ServerErrorHandlerInfo{
-			service:    "DIPs",
-			method:     "Create",
-			callType:   goa.InterceptorUnary,
-			rawPayload: req,
+		info := &serverErrorHandlerCreateServerUnaryInfo{
+			serverErrorHandlerCreateInfo: serverErrorHandlerCreateInfo{rawPayload: req},
 		}
 		return i.ServerErrorHandler(ctx, info, endpoint)
 	}
 }
 
-// wrapServerErrorHandlerShow applies the ServerErrorHandler server interceptor
+// wrapShowServerErrorHandler applies the ServerErrorHandler server interceptor
 // to endpoints.
 func wrapShowServerErrorHandler(endpoint goa.Endpoint, i ServerInterceptors) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
-		info := &ServerErrorHandlerInfo{
-			service:    "DIPs",
-			method:     "Show",
-			callType:   goa.InterceptorUnary,
-			rawPayload: req,
+		info := &serverErrorHandlerShowServerUnaryInfo{
+			serverErrorHandlerShowInfo: serverErrorHandlerShowInfo{rawPayload: req},
 		}
 		return i.ServerErrorHandler(ctx, info, endpoint)
 	}
