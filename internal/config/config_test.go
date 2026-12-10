@@ -563,7 +563,7 @@ token = "mock-token"
 			configFile: "sfa-enduro-worker.toml",
 			toml:       "bad TOML",
 			wantFound:  true,
-			wantErr:    "failed to read configuration file: While parsing config: toml: expected character =",
+			wantErr:    "failed to read configuration file: While parsing config: toml: expected '=' after key",
 		},
 		{
 			name:            "Errors when no config file is found in the default paths",
