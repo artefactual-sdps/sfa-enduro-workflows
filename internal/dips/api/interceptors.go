@@ -68,7 +68,7 @@ func newDIPsServerInterceptors(logger logr.Logger) *dipsServerInterceptors {
 
 func (i *dipsServerInterceptors) OperationTimeout(
 	ctx context.Context,
-	info *goadips.OperationTimeoutInfo,
+	info goadips.OperationTimeoutInfo,
 	next goa.Endpoint,
 ) (any, error) {
 	return i.handleOperationTimeout(ctx, info, next)
@@ -76,7 +76,7 @@ func (i *dipsServerInterceptors) OperationTimeout(
 
 func (i *dipsServerInterceptors) ServerErrorHandler(
 	ctx context.Context,
-	info *goadips.ServerErrorHandlerInfo,
+	info goadips.ServerErrorHandlerInfo,
 	next goa.Endpoint,
 ) (any, error) {
 	return i.handleServerError(ctx, info, next)

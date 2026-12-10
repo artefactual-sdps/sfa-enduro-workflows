@@ -9,9 +9,7 @@
 
 package server
 
-import (
-	"fmt"
-)
+import "fmt"
 
 // LivezDIPsPath returns the URL path to the DIPs service livez HTTP endpoint.
 func LivezDIPsPath() string {

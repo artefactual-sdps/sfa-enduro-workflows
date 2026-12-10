@@ -20,27 +20,59 @@ import (
 // payload is sent to the service. The implementation is responsible for calling
 // next to complete the request.
 type ServerInterceptors interface {
-	OperationTimeout(ctx context.Context, info *OperationTimeoutInfo, next goa.Endpoint) (any, error)
-	ServerErrorHandler(ctx context.Context, info *ServerErrorHandlerInfo, next goa.Endpoint) (any, error)
+	OperationTimeout(ctx context.Context, info OperationTimeoutInfo, next goa.Endpoint) (any, error)
+	ServerErrorHandler(ctx context.Context, info ServerErrorHandlerInfo, next goa.Endpoint) (any, error)
 }
 
 // Access interfaces for interceptor payloads and results
 type (
-	// OperationTimeoutInfo provides metadata about the current interception.
-	// It includes service name, method name, and access to the endpoint.
-	OperationTimeoutInfo struct {
-		service    string
-		method     string
-		callType   goa.InterceptorCallType
+	// OperationTimeoutInfo describes the service call currently passed to the interceptor.
+	OperationTimeoutInfo interface {
+		goa.InterceptorInfo
+	}
+	// ServerErrorHandlerInfo describes the service call currently passed to the interceptor.
+	ServerErrorHandlerInfo interface {
+		goa.InterceptorInfo
+	}
+)
+
+// Types used to provide information about each service call
+type (
+	operationTimeoutLivezInfo struct {
 		rawPayload any
 	}
-	// ServerErrorHandlerInfo provides metadata about the current interception.
-	// It includes service name, method name, and access to the endpoint.
-	ServerErrorHandlerInfo struct {
-		service    string
-		method     string
-		callType   goa.InterceptorCallType
+	operationTimeoutLivezServerUnaryInfo struct {
+		operationTimeoutLivezInfo
+	}
+	operationTimeoutCreateInfo struct {
 		rawPayload any
+	}
+	operationTimeoutCreateServerUnaryInfo struct {
+		operationTimeoutCreateInfo
+	}
+	operationTimeoutShowInfo struct {
+		rawPayload any
+	}
+	operationTimeoutShowServerUnaryInfo struct {
+		operationTimeoutShowInfo
+	}
+	serverErrorHandlerLivezInfo struct {
+		rawPayload any
+	}
+	serverErrorHandlerLivezServerUnaryInfo struct {
+		serverErrorHandlerLivezInfo
+	}
+	serverErrorHandlerCreateInfo struct {
+		rawPayload any
+	}
+	serverErrorHandlerCreateServerUnaryInfo struct {
+		serverErrorHandlerCreateInfo
+	}
+	serverErrorHandlerShowInfo struct {
+		rawPayload any
+	}
+	serverErrorHandlerShowServerUnaryInfo struct {
+		serverErrorHandlerShowInfo
 	}
 )
 
@@ -74,44 +106,124 @@ func WrapShowEndpoint(endpoint goa.Endpoint, i ServerInterceptors) goa.Endpoint 
 	return endpoint
 }
 
-// Public accessor methods for Info types
+// Methods that provide information about each service call
 
-// Service returns the name of the service handling the request.
-func (info *OperationTimeoutInfo) Service() string {
-	return info.service
+// Service returns the service selected for this interceptor call.
+func (info *operationTimeoutLivezInfo) Service() string {
+	return "DIPs"
 }
 
-// Method returns the name of the method handling the request.
-func (info *OperationTimeoutInfo) Method() string {
-	return info.method
+// Method returns the method selected for this interceptor call.
+func (info *operationTimeoutLivezInfo) Method() string {
+	return "Livez"
 }
 
-// CallType returns the type of call the interceptor is handling.
-func (info *OperationTimeoutInfo) CallType() goa.InterceptorCallType {
-	return info.callType
-}
-
-// RawPayload returns the raw payload of the request.
-func (info *OperationTimeoutInfo) RawPayload() any {
+// RawPayload returns the payload supplied for this interceptor call.
+func (info *operationTimeoutLivezInfo) RawPayload() any {
 	return info.rawPayload
 }
 
-// Service returns the name of the service handling the request.
-func (info *ServerErrorHandlerInfo) Service() string {
-	return info.service
+// CallType reports that this is a server endpoint call.
+func (info *operationTimeoutLivezServerUnaryInfo) CallType() goa.InterceptorCallType {
+	return goa.InterceptorUnary
 }
 
-// Method returns the name of the method handling the request.
-func (info *ServerErrorHandlerInfo) Method() string {
-	return info.method
+// Service returns the service selected for this interceptor call.
+func (info *operationTimeoutCreateInfo) Service() string {
+	return "DIPs"
 }
 
-// CallType returns the type of call the interceptor is handling.
-func (info *ServerErrorHandlerInfo) CallType() goa.InterceptorCallType {
-	return info.callType
+// Method returns the method selected for this interceptor call.
+func (info *operationTimeoutCreateInfo) Method() string {
+	return "Create"
 }
 
-// RawPayload returns the raw payload of the request.
-func (info *ServerErrorHandlerInfo) RawPayload() any {
+// RawPayload returns the payload supplied for this interceptor call.
+func (info *operationTimeoutCreateInfo) RawPayload() any {
 	return info.rawPayload
+}
+
+// CallType reports that this is a server endpoint call.
+func (info *operationTimeoutCreateServerUnaryInfo) CallType() goa.InterceptorCallType {
+	return goa.InterceptorUnary
+}
+
+// Service returns the service selected for this interceptor call.
+func (info *operationTimeoutShowInfo) Service() string {
+	return "DIPs"
+}
+
+// Method returns the method selected for this interceptor call.
+func (info *operationTimeoutShowInfo) Method() string {
+	return "Show"
+}
+
+// RawPayload returns the payload supplied for this interceptor call.
+func (info *operationTimeoutShowInfo) RawPayload() any {
+	return info.rawPayload
+}
+
+// CallType reports that this is a server endpoint call.
+func (info *operationTimeoutShowServerUnaryInfo) CallType() goa.InterceptorCallType {
+	return goa.InterceptorUnary
+}
+
+// Service returns the service selected for this interceptor call.
+func (info *serverErrorHandlerLivezInfo) Service() string {
+	return "DIPs"
+}
+
+// Method returns the method selected for this interceptor call.
+func (info *serverErrorHandlerLivezInfo) Method() string {
+	return "Livez"
+}
+
+// RawPayload returns the payload supplied for this interceptor call.
+func (info *serverErrorHandlerLivezInfo) RawPayload() any {
+	return info.rawPayload
+}
+
+// CallType reports that this is a server endpoint call.
+func (info *serverErrorHandlerLivezServerUnaryInfo) CallType() goa.InterceptorCallType {
+	return goa.InterceptorUnary
+}
+
+// Service returns the service selected for this interceptor call.
+func (info *serverErrorHandlerCreateInfo) Service() string {
+	return "DIPs"
+}
+
+// Method returns the method selected for this interceptor call.
+func (info *serverErrorHandlerCreateInfo) Method() string {
+	return "Create"
+}
+
+// RawPayload returns the payload supplied for this interceptor call.
+func (info *serverErrorHandlerCreateInfo) RawPayload() any {
+	return info.rawPayload
+}
+
+// CallType reports that this is a server endpoint call.
+func (info *serverErrorHandlerCreateServerUnaryInfo) CallType() goa.InterceptorCallType {
+	return goa.InterceptorUnary
+}
+
+// Service returns the service selected for this interceptor call.
+func (info *serverErrorHandlerShowInfo) Service() string {
+	return "DIPs"
+}
+
+// Method returns the method selected for this interceptor call.
+func (info *serverErrorHandlerShowInfo) Method() string {
+	return "Show"
+}
+
+// RawPayload returns the payload supplied for this interceptor call.
+func (info *serverErrorHandlerShowInfo) RawPayload() any {
+	return info.rawPayload
+}
+
+// CallType reports that this is a server endpoint call.
+func (info *serverErrorHandlerShowServerUnaryInfo) CallType() goa.InterceptorCallType {
+	return goa.InterceptorUnary
 }

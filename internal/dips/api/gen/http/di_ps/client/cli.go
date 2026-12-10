@@ -19,25 +19,22 @@ import (
 
 // BuildCreatePayload builds the payload for the DIPs create endpoint from CLI
 // flags.
-func BuildCreatePayload(dIPsCreateBody string, dIPsCreateToken string) (*dips.CreatePayload, error) {
+func BuildCreatePayload(dIPsCreateBody *string, dIPsCreateToken *string) (*dips.CreatePayload, error) {
 	var err error
-	var body struct {
-		// The docKey field contains the document key used to create the DIP.
-		DocKey *string `form:"docKey" json:"docKey" xml:"docKey"`
-		// When ignoreCache is true it forces the creation of a new DIP for the given
-		// docKey, unless a previous DIP request is still queued or in progress.
-		IgnoreCache bool `form:"ignoreCache" json:"ignoreCache" xml:"ignoreCache"`
-	}
+	var body CreateRequestBody
 	{
-		err = json.Unmarshal([]byte(dIPsCreateBody), &body)
+		if dIPsCreateBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*dIPsCreateBody), &body)
 		if err != nil {
 			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"docKey\": \"CH-000001\",\n      \"ignoreCache\": true\n   }'")
 		}
 	}
 	var token *string
 	{
-		if dIPsCreateToken != "" {
-			token = &dIPsCreateToken
+		if dIPsCreateToken != nil {
+			token = dIPsCreateToken
 		}
 	}
 	v := &dips.CreatePayload{
@@ -59,11 +56,14 @@ func BuildCreatePayload(dIPsCreateBody string, dIPsCreateToken string) (*dips.Cr
 
 // BuildShowPayload builds the payload for the DIPs show endpoint from CLI
 // flags.
-func BuildShowPayload(dIPsShowID string, dIPsShowToken string) (*dips.ShowPayload, error) {
+func BuildShowPayload(dIPsShowID *string, dIPsShowToken *string) (*dips.ShowPayload, error) {
 	var err error
 	var id string
 	{
-		id = dIPsShowID
+		if dIPsShowID == nil {
+			return nil, fmt.Errorf("missing required flag --id")
+		}
+		id = *dIPsShowID
 		err = goa.MergeErrors(err, goa.ValidateFormat("id", id, goa.FormatUUID))
 		if err != nil {
 			return nil, err
@@ -71,8 +71,8 @@ func BuildShowPayload(dIPsShowID string, dIPsShowToken string) (*dips.ShowPayloa
 	}
 	var token *string
 	{
-		if dIPsShowToken != "" {
-			token = &dIPsShowToken
+		if dIPsShowToken != nil {
+			token = dIPsShowToken
 		}
 	}
 	v := &dips.ShowPayload{}

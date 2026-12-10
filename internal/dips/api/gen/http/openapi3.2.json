@@ -26,22 +26,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "docKey": {
-                    "$ref": "#/components/schemas/DocKey"
-                  },
-                  "ignoreCache": {
-                    "type": "boolean",
-                    "description": "When ignoreCache is true it forces the creation of a new DIP for the given docKey, unless a previous DIP request is still queued or in progress.",
-                    "default": false,
-                    "example": true
-                  }
-                },
-                "example": {
-                  "docKey": "CH-000001",
-                  "ignoreCache": true
-                }
+                "$ref": "#/components/schemas/CreateRequestBody"
               },
               "example": {
                 "docKey": "CH-000001",
@@ -70,6 +55,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "fault": false,
+                  "id": "123abc",
+                  "message": "parameter 'p' must be an integer",
+                  "name": "bad_request",
+                  "temporary": false,
+                  "timeout": false
                 }
               }
             }
@@ -80,6 +73,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "fault": false,
+                  "id": "123abc",
+                  "message": "parameter 'p' must be an integer",
+                  "name": "unauthorized",
+                  "temporary": false,
+                  "timeout": false
                 }
               }
             }
@@ -90,6 +91,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "fault": true,
+                  "id": "123abc",
+                  "message": "parameter 'p' must be an integer",
+                  "name": "internal_error",
+                  "temporary": false,
+                  "timeout": false
                 }
               }
             }
@@ -153,6 +162,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "fault": false,
+                  "id": "123abc",
+                  "message": "parameter 'p' must be an integer",
+                  "name": "bad_request",
+                  "temporary": false,
+                  "timeout": false
                 }
               }
             }
@@ -163,6 +180,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "fault": false,
+                  "id": "123abc",
+                  "message": "parameter 'p' must be an integer",
+                  "name": "unauthorized",
+                  "temporary": false,
+                  "timeout": false
                 }
               }
             }
@@ -173,6 +198,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "fault": false,
+                  "id": "123abc",
+                  "message": "parameter 'p' must be an integer",
+                  "name": "not_found",
+                  "temporary": false,
+                  "timeout": false
                 }
               }
             }
@@ -183,6 +216,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "fault": true,
+                  "id": "123abc",
+                  "message": "parameter 'p' must be an integer",
+                  "name": "internal_error",
+                  "temporary": false,
+                  "timeout": false
                 }
               }
             }
@@ -213,6 +254,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "fault": true,
+                  "id": "123abc",
+                  "message": "parameter 'p' must be an integer",
+                  "name": "internal_error",
+                  "temporary": false,
+                  "timeout": false
                 }
               }
             }
@@ -224,6 +273,25 @@
   },
   "components": {
     "schemas": {
+      "CreateRequestBody": {
+        "type": "object",
+        "properties": {
+          "docKey": {
+            "$ref": "#/components/schemas/DocKey"
+          },
+          "ignoreCache": {
+            "type": "boolean",
+            "description": "When ignoreCache is true it forces the creation of a new DIP for the given docKey, unless a previous DIP request is still queued or in progress.",
+            "default": false,
+            "example": true
+          }
+        },
+        "description": "Request body for create.",
+        "example": {
+          "docKey": "CH-000001",
+          "ignoreCache": true
+        }
+      },
       "CreateResponseBody": {
         "type": "object",
         "properties": {
