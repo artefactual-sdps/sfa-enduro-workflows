@@ -47,8 +47,7 @@ func (a *ValidateFiles) Execute(ctx context.Context, params *ValidateFilesParams
 
 	failures, err := a.validateFiles(params.SIP, formats)
 	if err != nil {
-		var se *fvalidate.SystemError
-		if errors.As(err, &se) {
+		if se, ok := errors.AsType[*fvalidate.SystemError](err); ok {
 			// Log the underlying system error and the validator name.
 			logger.Error(se.Error(), "validator", se.Validator())
 

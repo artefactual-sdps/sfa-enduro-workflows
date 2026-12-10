@@ -68,18 +68,18 @@ func TestOIDCTokenVerifier(t *testing.T) {
 				})
 
 				return auth.OIDCConfigs{
-						{ProviderURL: iss, ClientID: audience},
-					}, []verification{
-						{
-							token: token,
-							wantClaims: &auth.Claims{
-								Email:         "info@artefactual.com",
-								EmailVerified: true,
-								Iss:           iss,
-								Sub:           subject,
-							},
+					{ProviderURL: iss, ClientID: audience},
+				}, []verification{
+					{
+						token: token,
+						wantClaims: &auth.Claims{
+							Email:         "info@artefactual.com",
+							EmailVerified: true,
+							Iss:           iss,
+							Sub:           subject,
 						},
-					}
+					},
+				}
 			},
 		},
 		{
@@ -91,21 +91,21 @@ func TestOIDCTokenVerifier(t *testing.T) {
 				})
 
 				return auth.OIDCConfigs{
-						{
-							ProviderURL:            iss,
-							ClientID:               audience,
-							SkipEmailVerifiedCheck: true,
+					{
+						ProviderURL:            iss,
+						ClientID:               audience,
+						SkipEmailVerifiedCheck: true,
+					},
+				}, []verification{
+					{
+						token: token,
+						wantClaims: &auth.Claims{
+							Email: "info@artefactual.com",
+							Iss:   iss,
+							Sub:   subject,
 						},
-					}, []verification{
-						{
-							token: token,
-							wantClaims: &auth.Claims{
-								Email: "info@artefactual.com",
-								Iss:   iss,
-								Sub:   subject,
-							},
-						},
-					}
+					},
+				}
 			},
 		},
 		{
@@ -117,13 +117,13 @@ func TestOIDCTokenVerifier(t *testing.T) {
 				})
 
 				return auth.OIDCConfigs{
-						{ProviderURL: iss, ClientID: audience},
-					}, []verification{
-						{
-							token:     token,
-							wantErrIs: auth.ErrUnauthorized,
-						},
-					}
+					{ProviderURL: iss, ClientID: audience},
+				}, []verification{
+					{
+						token:     token,
+						wantErrIs: auth.ErrUnauthorized,
+					},
+				}
 			},
 		},
 		{
@@ -136,15 +136,15 @@ func TestOIDCTokenVerifier(t *testing.T) {
 				})
 
 				return auth.OIDCConfigs{
-						{ProviderURL: iss, ClientID: "--- wrong-audience ---"},
-					}, []verification{
-						{
-							token: token,
-							wantErrContains: []string{
-								`oidc: expected audience "--- wrong-audience ---" got ["test-audience"]`,
-							},
+					{ProviderURL: iss, ClientID: "--- wrong-audience ---"},
+				}, []verification{
+					{
+						token: token,
+						wantErrContains: []string{
+							`oidc: expected audience "--- wrong-audience ---" got ["test-audience"]`,
 						},
-					}
+					},
+				}
 			},
 		},
 		{
@@ -162,28 +162,28 @@ func TestOIDCTokenVerifier(t *testing.T) {
 				})
 
 				return auth.OIDCConfigs{
-						{ProviderURL: issA, ClientID: audience},
-						{ProviderURL: issB, ClientID: audience},
-					}, []verification{
-						{
-							token: tokenA,
-							wantClaims: &auth.Claims{
-								Email:         "example@artefactual.com",
-								EmailVerified: true,
-								Iss:           issA,
-								Sub:           subject,
-							},
+					{ProviderURL: issA, ClientID: audience},
+					{ProviderURL: issB, ClientID: audience},
+				}, []verification{
+					{
+						token: tokenA,
+						wantClaims: &auth.Claims{
+							Email:         "example@artefactual.com",
+							EmailVerified: true,
+							Iss:           issA,
+							Sub:           subject,
 						},
-						{
-							token: tokenB,
-							wantClaims: &auth.Claims{
-								Email:         "example@artefactual.com",
-								EmailVerified: true,
-								Iss:           issB,
-								Sub:           subject,
-							},
+					},
+					{
+						token: tokenB,
+						wantClaims: &auth.Claims{
+							Email:         "example@artefactual.com",
+							EmailVerified: true,
+							Iss:           issB,
+							Sub:           subject,
 						},
-					}
+					},
+				}
 			},
 		},
 		{
@@ -195,26 +195,26 @@ func TestOIDCTokenVerifier(t *testing.T) {
 				})
 
 				return auth.OIDCConfigs{
-						{
-							ProviderURL:            iss,
-							ClientID:               audience,
-							SkipEmailVerifiedCheck: false,
+					{
+						ProviderURL:            iss,
+						ClientID:               audience,
+						SkipEmailVerifiedCheck: false,
+					},
+					{
+						ProviderURL:            iss,
+						ClientID:               audience,
+						SkipEmailVerifiedCheck: true,
+					},
+				}, []verification{
+					{
+						token: token,
+						wantClaims: &auth.Claims{
+							Email: "example@artefactual.com",
+							Iss:   iss,
+							Sub:   subject,
 						},
-						{
-							ProviderURL:            iss,
-							ClientID:               audience,
-							SkipEmailVerifiedCheck: true,
-						},
-					}, []verification{
-						{
-							token: token,
-							wantClaims: &auth.Claims{
-								Email: "example@artefactual.com",
-								Iss:   iss,
-								Sub:   subject,
-							},
-						},
-					}
+					},
+				}
 			},
 		},
 		{
@@ -227,17 +227,17 @@ func TestOIDCTokenVerifier(t *testing.T) {
 				})
 
 				return auth.OIDCConfigs{
-						{ProviderURL: iss, ClientID: "wrong-audience-a"},
-						{ProviderURL: iss, ClientID: "wrong-audience-b"},
-					}, []verification{
-						{
-							token: token,
-							wantErrContains: []string{
-								`oidc: expected audience "wrong-audience-a" got ["test-audience"]`,
-								`oidc: expected audience "wrong-audience-b" got ["test-audience"]`,
-							},
+					{ProviderURL: iss, ClientID: "wrong-audience-a"},
+					{ProviderURL: iss, ClientID: "wrong-audience-b"},
+				}, []verification{
+					{
+						token: token,
+						wantErrContains: []string{
+							`oidc: expected audience "wrong-audience-a" got ["test-audience"]`,
+							`oidc: expected audience "wrong-audience-b" got ["test-audience"]`,
 						},
-					}
+					},
+				}
 			},
 		},
 		{
@@ -249,14 +249,14 @@ func TestOIDCTokenVerifier(t *testing.T) {
 				})
 
 				return auth.OIDCConfigs{
-						{ProviderURL: iss, ClientID: audience},
-						{ProviderURL: iss, ClientID: audience},
-					}, []verification{
-						{
-							token:     token,
-							wantErrIs: auth.ErrUnauthorized,
-						},
-					}
+					{ProviderURL: iss, ClientID: audience},
+					{ProviderURL: iss, ClientID: audience},
+				}, []verification{
+					{
+						token:     token,
+						wantErrIs: auth.ErrUnauthorized,
+					},
+				}
 			},
 		},
 	} {

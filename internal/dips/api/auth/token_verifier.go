@@ -28,7 +28,7 @@ type oidcVerifier struct {
 	cfg      OIDCConfig
 }
 
-var _ TokenVerifier = (OIDCTokenVerifiers)(nil)
+var _ TokenVerifier = OIDCTokenVerifiers(nil)
 
 func NewOIDCTokenVerifiers(ctx context.Context, cfgs OIDCConfigs) (OIDCTokenVerifiers, error) {
 	if len(cfgs) == 0 {

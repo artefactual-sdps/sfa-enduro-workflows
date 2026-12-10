@@ -570,8 +570,7 @@ func (w *CreateDIP) fetchMetadata(
 }
 
 func activityErrorMessage(err error) string {
-	var applicationErr *temporalsdk_temporal.ApplicationError
-	if errors.As(err, &applicationErr) {
+	if applicationErr, ok := errors.AsType[*temporalsdk_temporal.ApplicationError](err); ok {
 		return applicationErr.Message()
 	}
 	return err.Error()
