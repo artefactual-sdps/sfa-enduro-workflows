@@ -8,6 +8,8 @@ requests.
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-10
+
 - Support ACTAPro OIDC "ad" grant type ([#292])
 
 ## [0.26.0] - 2026-11-19
@@ -250,7 +252,8 @@ No functional changes.
 
 Initial release.
 
-[unreleased]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.26.0...HEAD
+[unreleased]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.25.0...v0.25.1
