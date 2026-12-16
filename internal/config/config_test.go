@@ -52,6 +52,16 @@ key = "test"
 [apis]
 enabled = true
 url = "http://apis.example.test"
+[preprocessing.activityTimeouts]
+local = "30s"
+filesystem = -1
+apis = "5m"
+apisPoll = "12h"
+[poststorage.activityTimeouts]
+longLivedRequest = "0"
+filesystem = "4h"
+apis = ""
+apisPoll = "48h"
 `
 
 const validPoststorageConfig = `
@@ -123,6 +133,12 @@ func TestConfig(t *testing.T) {
 							Path: "/opt/verapdf/verapdf",
 						},
 					},
+					ActivityTimeouts: config.PreprocessingActivityTimeouts{
+						Local:      "30s",
+						Filesystem: "-1",
+						APIS:       "5m",
+						APISPoll:   "12h",
+					},
 				},
 				Poststorage: config.PoststorageConfig{
 					WorkingDir: "/tmp",
@@ -140,8 +156,38 @@ func TestConfig(t *testing.T) {
 						Username: "test",
 						Key:      "test",
 					},
+					ActivityTimeouts: config.PoststorageActivityTimeouts{
+						LongLivedRequest: "0",
+						Filesystem:       "4h",
+						APIS:             "",
+						APISPoll:         "48h",
+					},
 				},
 			},
+		},
+		{
+			name:       "Errors when activity timeouts are not valid",
+			configFile: "sfa-enduro-worker.toml",
+			toml: `# Config
+[temporal]
+address = "host:port"
+[worker]
+taskQueue = "sfa-enduro"
+[preprocessing]
+workflowName = "preprocessing"
+sharedPath = "/home/enduro/shared"
+[preprocessing.activityTimeouts]
+filesystem = 7200
+apis = "1w"
+` + validPoststorageConfig + `
+[poststorage.activityTimeouts]
+apisPoll = "1d"
+`,
+			wantFound: true,
+			wantErr: `invalid configuration
+Preprocessing.ActivityTimeouts.Filesystem: invalid value "7200", missing time unit (e.g. "s", "m", "h")
+Preprocessing.ActivityTimeouts.APIS: invalid value "1w", must be a duration (e.g. "30m", "2h") or a negative number
+Poststorage.ActivityTimeouts.APISPoll: invalid value "1d", must be a duration (e.g. "30m", "2h") or a negative number`,
 		},
 		{
 			name:       "Errors when configuration values are not valid",
@@ -606,4 +652,33 @@ token = "mock-token"
 			assert.DeepEqual(t, c, tc.wantCfg)
 		})
 	}
+}
+
+func TestConfigActivityTimeoutsFromEnvironment(t *testing.T) {
+	t.Setenv("SFA_ENDURO_WORKER_PREPROCESSING_ACTIVITYTIMEOUTS_LOCAL", "20s")
+	t.Setenv("SFA_ENDURO_WORKER_PREPROCESSING_ACTIVITYTIMEOUTS_FILESYSTEM", "-1")
+	t.Setenv("SFA_ENDURO_WORKER_PREPROCESSING_ACTIVITYTIMEOUTS_APIS", "10m")
+	t.Setenv("SFA_ENDURO_WORKER_PREPROCESSING_ACTIVITYTIMEOUTS_APISPOLL", "-1")
+	t.Setenv("SFA_ENDURO_WORKER_POSTSTORAGE_ACTIVITYTIMEOUTS_LONGLIVEDREQUEST", "3h")
+	t.Setenv("SFA_ENDURO_WORKER_POSTSTORAGE_ACTIVITYTIMEOUTS_FILESYSTEM", "4h")
+	t.Setenv("SFA_ENDURO_WORKER_POSTSTORAGE_ACTIVITYTIMEOUTS_APIS", "30m")
+	t.Setenv("SFA_ENDURO_WORKER_POSTSTORAGE_ACTIVITYTIMEOUTS_APISPOLL", "48h")
+
+	tmpDir := fs.NewDir(t, "", fs.WithFile("sfa-enduro-worker.toml", testConfig))
+
+	var c config.Config
+	_, _, err := config.Read(&c, tmpDir.Join("sfa-enduro-worker.toml"))
+	assert.NilError(t, err)
+	assert.Equal(t, c.Preprocessing.ActivityTimeouts, config.PreprocessingActivityTimeouts{
+		Local:      "20s",
+		Filesystem: "-1",
+		APIS:       "10m",
+		APISPoll:   "-1",
+	})
+	assert.Equal(t, c.Poststorage.ActivityTimeouts, config.PoststorageActivityTimeouts{
+		LongLivedRequest: "3h",
+		Filesystem:       "4h",
+		APIS:             "30m",
+		APISPoll:         "48h",
+	})
 }

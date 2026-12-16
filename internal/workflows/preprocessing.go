@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/artefactual-sdps/enduro/pkg/childwf"
 	"github.com/artefactual-sdps/temporal-activities/archiveextract"
@@ -29,8 +28,9 @@ import (
 )
 
 type Preprocessing struct {
-	cfg         config.PreprocessingConfig
-	apisEnabled bool
+	cfg              config.PreprocessingConfig
+	apisEnabled      bool
+	activityPolicies policies
 }
 
 const APISDefaultValuesFailureMessage = "No matching SIP information for this accession number could be found " +
@@ -42,8 +42,9 @@ func NewPreprocessing(
 	apisEnabled bool,
 ) *Preprocessing {
 	return &Preprocessing{
-		cfg:         cfg,
-		apisEnabled: apisEnabled,
+		cfg:              cfg,
+		apisEnabled:      apisEnabled,
+		activityPolicies: newPreprocessingPolicies(cfg.ActivityTimeouts),
 	}
 }
 
@@ -79,7 +80,7 @@ func (w *Preprocessing) Execute(
 	// Check if the SIP is a BagIt bag.
 	var isBag localact.IsBagResult
 	e = temporalsdk_workflow.ExecuteLocalActivity(
-		withLocalActOpts(ctx),
+		w.activityPolicies.Local(ctx),
 		localact.IsBag,
 		&localact.IsBagParams{Path: localPath},
 	).Get(ctx, &isBag)
@@ -92,7 +93,7 @@ func (w *Preprocessing) Execute(
 		task := result.NewTask(temporalsdk_workflow.Now(ctx), "Validate Bag")
 		var bagValidateResult bagvalidate.Result
 		e = temporalsdk_workflow.ExecuteActivity(
-			withFilesystemActivityOpts(ctx),
+			w.activityPolicies.Filesystem(ctx),
 			bagvalidate.Name,
 			&bagvalidate.Params{Path: localPath},
 		).Get(ctx, &bagValidateResult)
@@ -125,7 +126,7 @@ func (w *Preprocessing) Execute(
 		task = result.NewTask(temporalsdk_workflow.Now(ctx), "Unbag SIP")
 		var unbagResult activities.UnbagResult
 		e = temporalsdk_workflow.ExecuteActivity(
-			withFilesystemActivityOpts(ctx),
+			w.activityPolicies.Filesystem(ctx),
 			activities.UnbagName,
 			&activities.UnbagParams{Path: localPath},
 		).Get(ctx, &unbagResult)
@@ -159,7 +160,7 @@ func (w *Preprocessing) Execute(
 	task := result.NewTask(temporalsdk_workflow.Now(ctx), "Identify SIP structure")
 	var identifySIP activities.IdentifySIPResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.IdentifySIPName,
 		&activities.IdentifySIPParams{Path: localPath},
 	).Get(ctx, &identifySIP)
@@ -180,7 +181,7 @@ func (w *Preprocessing) Execute(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Validate SIP structure")
 	var validateStructure activities.ValidateStructureResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.ValidateStructureName,
 		&activities.ValidateStructureParams{SIP: sip},
 	).Get(ctx, &validateStructure)
@@ -210,7 +211,7 @@ func (w *Preprocessing) Execute(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Validate SIP name")
 	var validateSIPName activities.ValidateSIPNameResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.ValidateSIPNameName,
 		&activities.ValidateSIPNameParams{SIP: sip},
 	).Get(ctx, &validateSIPName)
@@ -248,7 +249,7 @@ func (w *Preprocessing) Execute(
 	checksumTask := result.NewTask(temporalsdk_workflow.Now(ctx), "Verify SIP checksums")
 	var verifyManifest activities.VerifyManifestResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.VerifyManifestName,
 		&activities.VerifyManifestParams{SIP: sip},
 	).Get(ctx, &verifyManifest)
@@ -308,7 +309,7 @@ func (w *Preprocessing) Execute(
 		task = result.NewTask(temporalsdk_workflow.Now(ctx), "Check for disallowed file formats")
 		var ffvalidateResult ffvalidate.Result
 		e = temporalsdk_workflow.ExecuteActivity(
-			withFilesystemActivityOpts(ctx),
+			w.activityPolicies.Filesystem(ctx),
 			ffvalidate.Name,
 			&ffvalidate.Params{Path: sip.ContentPath},
 		).Get(ctx, &ffvalidateResult)
@@ -341,7 +342,7 @@ func (w *Preprocessing) Execute(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Validate SIP file formats")
 	var validateFilesResult activities.ValidateFilesResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.ValidateFilesName,
 		&activities.ValidateFilesParams{SIP: sip},
 	).Get(ctx, &validateFilesResult)
@@ -373,7 +374,7 @@ func (w *Preprocessing) Execute(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Validate SIP metadata")
 	var validateMetadata xmlvalidate.Result
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		xmlvalidate.Name,
 		&xmlvalidate.Params{
 			XMLPath: sip.ManifestPath,
@@ -418,7 +419,7 @@ func (w *Preprocessing) Execute(
 		task = result.NewTask(temporalsdk_workflow.Now(ctx), "Validate logical metadata")
 		var validateLMD activities.ValidatePREMISResult
 		e = temporalsdk_workflow.ExecuteActivity(
-			withFilesystemActivityOpts(ctx),
+			w.activityPolicies.Filesystem(ctx),
 			activities.ValidatePREMISName,
 			activities.ValidatePREMISParams{Path: sip.LogicalMDPath},
 		).Get(ctx, &validateLMD)
@@ -462,7 +463,7 @@ func (w *Preprocessing) Execute(
 
 	// Write PREMIS XML.
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Create premis.xml")
-	if e = writePREMISFile(ctx, sip); e != nil {
+	if e = w.writePREMISFile(ctx, sip); e != nil {
 		logger.Error("System error", "message", e.Error())
 		result.SystemError(
 			temporalsdk_workflow.Now(ctx),
@@ -478,7 +479,7 @@ func (w *Preprocessing) Execute(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Restructure SIP")
 	var transformSIP activities.TransformSIPResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.TransformSIPName,
 		&activities.TransformSIPParams{SIP: sip},
 	).Get(ctx, &transformSIP)
@@ -498,7 +499,7 @@ func (w *Preprocessing) Execute(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Create identifier.json")
 	var writeIDFile activities.WriteIdentifierFileResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.WriteIdentifierFileName,
 		&activities.WriteIdentifierFileParams{PIP: transformSIP.PIP},
 	).Get(ctx, &writeIDFile)
@@ -521,7 +522,7 @@ func (w *Preprocessing) Execute(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Bag SIP")
 	var createBag bagcreate.Result
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		bagcreate.Name,
 		&bagcreate.Params{SourcePath: localPath},
 	).Get(ctx, &createBag)
@@ -554,14 +555,7 @@ func (w *Preprocessing) createAPISImportTask(
 	task := result.NewTask(temporalsdk_workflow.Now(ctx), "Submit metadata to APIS")
 	var createAPISImportTask apis.CreateImportTaskResult
 	err := temporalsdk_workflow.ExecuteActivity(
-		temporalsdk_workflow.WithActivityOptions(ctx, temporalsdk_workflow.ActivityOptions{
-			StartToCloseTimeout: time.Minute * 5,
-			RetryPolicy: &temporalsdk_temporal.RetryPolicy{
-				InitialInterval:    time.Second * 5,
-				BackoffCoefficient: 2,
-				MaximumAttempts:    3,
-			},
-		}),
+		w.activityPolicies.APIS(ctx),
 		apis.CreateImportTaskActivityName,
 		&apis.CreateImportTaskParams{
 			SIP:      sip,
@@ -597,15 +591,7 @@ func (w *Preprocessing) createAPISImportTask(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Wait for APIS analysis")
 	var pollAPISImportTaskStatus apis.PollImportTaskStatusResult
 	err = temporalsdk_workflow.ExecuteActivity(
-		temporalsdk_workflow.WithActivityOptions(ctx, temporalsdk_workflow.ActivityOptions{
-			StartToCloseTimeout: time.Hour * 24,
-			HeartbeatTimeout:    time.Minute,
-			RetryPolicy: &temporalsdk_temporal.RetryPolicy{
-				InitialInterval:    time.Second * 5,
-				BackoffCoefficient: 2,
-				MaximumAttempts:    3,
-			},
-		}),
+		w.activityPolicies.APISPoll(ctx),
 		apis.PollImportTaskStatusActivityName,
 		&apis.PollImportTaskStatusParams{TaskID: metadata.ImportTaskID},
 	).Get(ctx, &pollAPISImportTaskStatus)
@@ -791,7 +777,7 @@ func (w *Preprocessing) extractSIP(
 	task := result.NewTask(temporalsdk_workflow.Now(ctx), "Extract SIP")
 	var archiveExtract archiveextract.Result
 	e := temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		archiveextract.Name,
 		&archiveextract.Params{SourcePath: path},
 	).Get(ctx, &archiveExtract)
@@ -845,14 +831,14 @@ func (w *Preprocessing) extractSIP(
 	return archiveExtract.ExtractPath
 }
 
-func writePREMISFile(ctx temporalsdk_workflow.Context, sip sip.SIP) error {
+func (w *Preprocessing) writePREMISFile(ctx temporalsdk_workflow.Context, sip sip.SIP) error {
 	var e error
 	path := filepath.Join(sip.Path, "metadata", "premis.xml")
 
 	// Add PREMIS objects.
 	var addPREMISObjects activities.AddPREMISObjectsResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.AddPREMISObjectsName,
 		&activities.AddPREMISObjectsParams{
 			SIP:            sip,
@@ -871,7 +857,7 @@ func writePREMISFile(ctx temporalsdk_workflow.Context, sip sip.SIP) error {
 
 	var addPREMISEvent activities.AddPREMISEventResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.AddPREMISEventName,
 		&activities.AddPREMISEventParams{
 			PREMISFilePath: path,
@@ -893,7 +879,7 @@ func writePREMISFile(ctx temporalsdk_workflow.Context, sip sip.SIP) error {
 	)
 
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.AddPREMISEventName,
 		&activities.AddPREMISEventParams{
 			PREMISFilePath: path,
@@ -912,7 +898,7 @@ func writePREMISFile(ctx temporalsdk_workflow.Context, sip sip.SIP) error {
 		// Add PREMIS events for the disallowed file format check (SIP types
 		// only).
 		e = temporalsdk_workflow.ExecuteActivity(
-			withFilesystemActivityOpts(ctx),
+			w.activityPolicies.Filesystem(ctx),
 			activities.AddPREMISEventName,
 			&activities.AddPREMISEventParams{
 				PREMISFilePath: path,
@@ -930,7 +916,7 @@ func writePREMISFile(ctx temporalsdk_workflow.Context, sip sip.SIP) error {
 
 	// Add PREMIS events for file format validation.
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.AddPREMISValidationEventName,
 		&activities.AddPREMISValidationEventParams{
 			SIP:            sip,
@@ -949,7 +935,7 @@ func writePREMISFile(ctx temporalsdk_workflow.Context, sip sip.SIP) error {
 
 	// Add PREMIS events for metadata validation.
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.AddPREMISEventName,
 		&activities.AddPREMISEventParams{
 			PREMISFilePath: path,
@@ -967,7 +953,7 @@ func writePREMISFile(ctx temporalsdk_workflow.Context, sip sip.SIP) error {
 	// Add Enduro PREMIS agent.
 	var addPREMISEnduroAgent activities.AddPREMISAgentResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		activities.AddPREMISAgentName,
 		&activities.AddPREMISAgentParams{
 			PREMISFilePath: path,

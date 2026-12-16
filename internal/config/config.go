@@ -14,6 +14,7 @@ import (
 	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/amss"
 	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/apis"
 	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/fvalidate"
+	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/timeouts"
 )
 
 type ConfigurationValidator interface {
@@ -110,6 +111,38 @@ type PreprocessingConfig struct {
 	BagValidate  BagValidator
 	FileFormat   ffvalidate.Config
 	FileValidate fvalidate.Config
+
+	// ActivityTimeouts configures the StartToCloseTimeout of the activity
+	// policies used by the preprocessing workflow.
+	ActivityTimeouts PreprocessingActivityTimeouts
+}
+
+// PreprocessingActivityTimeouts configures the preprocessing workflow activity
+// policy timeouts. An empty or zero value uses the policy default, a negative
+// value never times out, and a positive value must be a duration string
+// parsable by time.ParseDuration (e.g. "90s", "30m", "4h").
+type PreprocessingActivityTimeouts struct {
+	// Local sets the timeout for local activities (default: 10s).
+	Local string
+
+	// Filesystem sets the timeout for filesystem activities (default: 2h).
+	Filesystem string
+
+	// APIS sets the timeout for APIS request activities (default: 1h).
+	APIS string
+
+	// APISPoll sets the timeout for APIS polling activities (default: 24h).
+	APISPoll string
+}
+
+func (c PreprocessingActivityTimeouts) Validate() error {
+	return timeouts.Validate(
+		"Preprocessing.ActivityTimeouts",
+		timeouts.Field{Name: "Local", Value: c.Local},
+		timeouts.Field{Name: "Filesystem", Value: c.Filesystem},
+		timeouts.Field{Name: "APIS", Value: c.APIS},
+		timeouts.Field{Name: "APISPoll", Value: c.APISPoll},
+	)
 }
 
 func (c PreprocessingConfig) Validate() error {
@@ -129,7 +162,7 @@ func (c PreprocessingConfig) Validate() error {
 		errs = errors.Join(errs, fmt.Errorf("Preprocessing.BagValidate: %v", err))
 	}
 
-	return errs
+	return errors.Join(errs, c.ActivityTimeouts.Validate())
 }
 
 type PoststorageConfig struct {
@@ -143,6 +176,39 @@ type PoststorageConfig struct {
 	Cantons PoststorageCantonsConfig
 
 	AMSS amss.Config
+
+	// ActivityTimeouts configures the StartToCloseTimeout of the activity
+	// policies used by the poststorage workflows.
+	ActivityTimeouts PoststorageActivityTimeouts
+}
+
+// PoststorageActivityTimeouts configures the poststorage workflows activity
+// policy timeouts. An empty or zero value uses the policy default, a negative
+// value never times out, and a positive value must be a duration string
+// parsable by time.ParseDuration (e.g. "90s", "30m", "4h").
+type PoststorageActivityTimeouts struct {
+	// LongLivedRequest sets the timeout for long-running activities without
+	// heartbeats (default: 2h).
+	LongLivedRequest string
+
+	// Filesystem sets the timeout for filesystem activities (default: 2h).
+	Filesystem string
+
+	// APIS sets the timeout for APIS request activities (default: 1h).
+	APIS string
+
+	// APISPoll sets the timeout for APIS polling activities (default: 24h).
+	APISPoll string
+}
+
+func (c PoststorageActivityTimeouts) Validate() error {
+	return timeouts.Validate(
+		"Poststorage.ActivityTimeouts",
+		timeouts.Field{Name: "LongLivedRequest", Value: c.LongLivedRequest},
+		timeouts.Field{Name: "Filesystem", Value: c.Filesystem},
+		timeouts.Field{Name: "APIS", Value: c.APIS},
+		timeouts.Field{Name: "APISPoll", Value: c.APISPoll},
+	)
 }
 
 type PoststorageAPISConfig struct {
@@ -165,7 +231,7 @@ func (c PoststorageConfig) Validate() error {
 		errs = errors.Join(errs, errRequired("Poststorage.WorkingDir"))
 	}
 
-	return errors.Join(errs, c.AMSS.Validate())
+	return errors.Join(errs, c.AMSS.Validate(), c.ActivityTimeouts.Validate())
 }
 
 func (c PoststorageAPISConfig) Validate() error {
@@ -227,6 +293,17 @@ func Read(config *Config, configFile string) (found bool, configFileUsed string,
 	v.SetDefault("Worker.MaxConcurrentSessions", 1)
 	v.SetDefault("Preprocessing.BagCreate.ChecksumAlgorithm", "sha512")
 	v.SetDefault("Preprocessing.BagValidate.PoolSize", 1)
+
+	// Register the activity timeout keys so environment variables can set
+	// them. Empty values use each policy's default timeout.
+	v.SetDefault("Preprocessing.ActivityTimeouts.Local", "")
+	v.SetDefault("Preprocessing.ActivityTimeouts.Filesystem", "")
+	v.SetDefault("Preprocessing.ActivityTimeouts.APIS", "")
+	v.SetDefault("Preprocessing.ActivityTimeouts.APISPoll", "")
+	v.SetDefault("Poststorage.ActivityTimeouts.LongLivedRequest", "")
+	v.SetDefault("Poststorage.ActivityTimeouts.Filesystem", "")
+	v.SetDefault("Poststorage.ActivityTimeouts.APIS", "")
+	v.SetDefault("Poststorage.ActivityTimeouts.APISPoll", "")
 
 	if configFile != "" {
 		// Viper will not return a viper.ConfigFileNotFoundError error when

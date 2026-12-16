@@ -17,14 +17,16 @@ import (
 	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/apis"
 	apisgen "github.com/artefactual-sdps/sfa-enduro-workflows/internal/apis/gen"
 	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/config"
+	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/timeouts"
 )
 
 type PoststorageAPIS struct {
-	cfg config.PoststorageConfig
+	cfg              config.PoststorageConfig
+	activityPolicies policies
 }
 
 func NewPoststorageAPIS(cfg config.PoststorageConfig) *PoststorageAPIS {
-	return &PoststorageAPIS{cfg: cfg}
+	return &PoststorageAPIS{cfg: cfg, activityPolicies: newPoststoragePolicies(cfg.ActivityTimeouts)}
 }
 
 func (w *PoststorageAPIS) Execute(
@@ -59,8 +61,8 @@ func (w *PoststorageAPIS) Execute(
 		})
 		for attempt := 1; attempt <= maxAttempts; attempt++ {
 			sessCtx, err := temporalsdk_workflow.CreateSession(activityOpts, &temporalsdk_workflow.SessionOptions{
-				CreationTimeout:  forever,
-				ExecutionTimeout: forever,
+				CreationTimeout:  timeouts.Forever,
+				ExecutionTimeout: timeouts.Forever,
 			})
 			if err != nil {
 				return nil, fmt.Errorf("error creating session: %v", err)
@@ -115,7 +117,7 @@ func (w *PoststorageAPIS) SessionHandler(
 	defer func() {
 		var removeResult removepaths.Result
 		err := temporalsdk_workflow.ExecuteActivity(
-			withFilesystemActivityOpts(ctx),
+			w.activityPolicies.Filesystem(ctx),
 			removepaths.Name,
 			&removepaths.Params{Paths: removePaths},
 		).Get(ctx, &removeResult)
@@ -168,7 +170,7 @@ func (w *PoststorageAPIS) SessionHandler(
 
 	var fetchMETSResult amss.FetchActivityResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withActivityOptsForLongLivedRequest(ctx),
+		w.activityPolicies.LongLivedRequest(ctx),
 		amss.FetchActivityName,
 		&amss.FetchActivityParams{
 			AIPUUID:      aipUUID,
@@ -203,7 +205,7 @@ func (w *PoststorageAPIS) SessionHandler(
 
 	var createImportRun apis.CreateImportRunResult
 	err = temporalsdk_workflow.ExecuteActivity(
-		withAPISActivityOpts(ctx),
+		w.activityPolicies.APIS(ctx),
 		apis.CreateImportRunActivityName,
 		&apis.CreateImportRunParams{
 			TaskID:          apisMetadata.ImportTaskID,
@@ -233,7 +235,7 @@ func (w *PoststorageAPIS) SessionHandler(
 	task = result.NewTask(temporalsdk_workflow.Now(ctx), "Wait for APIS import")
 	var pollImportRunStatus apis.PollImportRunStatusResult
 	err = temporalsdk_workflow.ExecuteActivity(
-		withAPISPollActivityOpts(ctx),
+		w.activityPolicies.APISPoll(ctx),
 		apis.PollImportRunStatusActivityName,
 		&apis.PollImportRunStatusParams{TaskID: apisMetadata.ImportTaskID},
 	).Get(ctx, &pollImportRunStatus)

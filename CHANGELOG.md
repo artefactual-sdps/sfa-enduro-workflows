@@ -8,6 +8,16 @@ requests.
 
 ## [Unreleased]
 
+### Added
+
+- Allow configuring preprocessing and poststorage workflow activity timeouts
+  ([#300])
+
+### Changed
+
+- Increase the default "Submit metadata to APIS" activity timeout from 5
+  minutes to 1 hour ([#300])
+
 ## [0.27.0] - 2026-12-10
 
 - Support ACTAPro OIDC "ad" grant type ([#292])
@@ -282,6 +292,7 @@ Initial release.
 [0.3.0]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/artefactual-sdps/sfa-enduro-workflows/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/artefactual-sdps/sfa-enduro-workflows/releases/tag/v0.1.0
+[#300]: https://github.com/artefactual-sdps/sfa-enduro-workflows/issues/300
 [#292]: https://github.com/artefactual-sdps/sfa-enduro-workflows/pull/292
 [#287]: https://github.com/artefactual-sdps/sfa-enduro-workflows/pull/287
 [#255]: https://github.com/artefactual-sdps/sfa-enduro-workflows/issues/255
