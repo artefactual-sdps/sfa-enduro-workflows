@@ -92,8 +92,27 @@ retryMaxAttempts = 3
 retryInitialInterval = "500ms"
 retryMaxInterval = "2s"
 retryBackoffCoefficient = 2.0
-
 ```
+
+Each workflow can override the `StartToCloseTimeout` of its activity policies:
+
+```toml
+[preprocessing.activityTimeouts]
+local = "10s"
+filesystem = "2h"
+apis = "1h"
+apisPoll = "24h"
+
+[poststorage.activityTimeouts]
+longLivedRequest = "2h"
+filesystem = "2h"
+apis = "1h"
+apisPoll = "24h"
+```
+
+The values above are the defaults. An empty or zero value uses the policy
+default, a negative value (e.g. `-1`) disables the timeout (10 years), and a
+positive value must be a Go duration string such as `90s`, `30m` or `4h`.
 
 When `apis.enabled = true`, the worker registers `preprocessing` and
 `poststorage-apis`. When `apis.enabled = false`, the worker registers

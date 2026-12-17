@@ -18,14 +18,16 @@ import (
 	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/amss"
 	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/cantons"
 	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/config"
+	"github.com/artefactual-sdps/sfa-enduro-workflows/internal/timeouts"
 )
 
 type PoststorageCantons struct {
-	cfg config.PoststorageConfig
+	cfg              config.PoststorageConfig
+	activityPolicies policies
 }
 
 func NewPoststorageCantons(cfg config.PoststorageConfig) *PoststorageCantons {
-	return &PoststorageCantons{cfg: cfg}
+	return &PoststorageCantons{cfg: cfg, activityPolicies: newPoststoragePolicies(cfg.ActivityTimeouts)}
 }
 
 func (w *PoststorageCantons) Execute(
@@ -77,8 +79,8 @@ func (w *PoststorageCantons) Execute(
 		})
 		for attempt := 1; attempt <= maxAttempts; attempt++ {
 			sessCtx, err := temporalsdk_workflow.CreateSession(activityOpts, &temporalsdk_workflow.SessionOptions{
-				CreationTimeout:  forever,
-				ExecutionTimeout: forever,
+				CreationTimeout:  timeouts.Forever,
+				ExecutionTimeout: timeouts.Forever,
 			})
 			if err != nil {
 				return nil, fmt.Errorf("error creating session: %v", err)
@@ -130,7 +132,7 @@ func (w *PoststorageCantons) SessionHandler(
 	defer func() {
 		var removeResult removepaths.Result
 		err := temporalsdk_workflow.ExecuteActivity(
-			withFilesystemActivityOpts(ctx),
+			w.activityPolicies.Filesystem(ctx),
 			removepaths.Name,
 			&removepaths.Params{Paths: removePaths},
 		).Get(ctx, &removeResult)
@@ -153,7 +155,7 @@ func (w *PoststorageCantons) SessionHandler(
 
 	var fetchMETSResult amss.FetchActivityResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withActivityOptsForLongLivedRequest(ctx),
+		w.activityPolicies.LongLivedRequest(ctx),
 		amss.FetchActivityName,
 		&amss.FetchActivityParams{
 			AIPUUID:      aipUUID,
@@ -167,7 +169,7 @@ func (w *PoststorageCantons) SessionHandler(
 
 	var parseResult cantons.ParseActivityResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		cantons.ParseActivityName,
 		&cantons.ParseActivityParams{METSPath: metsPath},
 	).Get(ctx, &parseResult)
@@ -188,7 +190,7 @@ func (w *PoststorageCantons) SessionHandler(
 
 	var fetchMetadataResult amss.FetchActivityResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withActivityOptsForLongLivedRequest(ctx),
+		w.activityPolicies.LongLivedRequest(ctx),
 		amss.FetchActivityName,
 		&amss.FetchActivityParams{
 			AIPUUID:      aipUUID,
@@ -202,7 +204,7 @@ func (w *PoststorageCantons) SessionHandler(
 
 	var combineMDResult cantons.CombineMDActivityResult
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		cantons.CombineMDActivityName,
 		cantons.CombineMDActivityParams{
 			AreldaPath: metadataPath,
@@ -216,7 +218,7 @@ func (w *PoststorageCantons) SessionHandler(
 
 	var zipResult archivezip.Result
 	e = temporalsdk_workflow.ExecuteActivity(
-		withFilesystemActivityOpts(ctx),
+		w.activityPolicies.Filesystem(ctx),
 		archivezip.Name,
 		&archivezip.Params{SourceDir: localDir},
 	).Get(ctx, &zipResult)
@@ -228,7 +230,7 @@ func (w *PoststorageCantons) SessionHandler(
 
 	var uploadResult bucketupload.Result
 	e = temporalsdk_workflow.ExecuteActivity(
-		withActivityOptsForLongLivedRequest(ctx),
+		w.activityPolicies.LongLivedRequest(ctx),
 		bucketupload.Name,
 		&bucketupload.Params{Path: zipResult.Path},
 	).Get(ctx, &uploadResult)
